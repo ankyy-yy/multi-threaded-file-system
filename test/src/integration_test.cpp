@@ -1,6 +1,6 @@
 #include "fs/filesystem.hpp"
-#include "cache/lru_cache.h"
-#include "storage/block_manager.h"
+#include "cache/enhanced_cache.hpp"
+#include "storage/block_manager.hpp"
 #include "common/logger.hpp"
 #include <iostream>
 #include <string>

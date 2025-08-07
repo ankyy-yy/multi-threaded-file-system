@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <queue>
+#include <stack>
 #include <chrono>
 #include "common/error.hpp"
 
@@ -36,6 +37,17 @@ struct CacheEntry {
         : key(k), value(v), 
           lastAccessed(std::chrono::system_clock::now()),
           createdAt(std::chrono::system_clock::now()) {}
+};
+
+// Hot file information structure
+template<typename Key, typename Value>
+struct HotFileInfo {
+    Key key;
+    size_t accessCount;
+    std::chrono::system_clock::time_point lastAccessed;
+    std::chrono::duration<double> ageInCache;
+    bool isPinned;
+    double accessFrequency;  // accesses per second
 };
 
 // Cache statistics
@@ -200,6 +212,44 @@ private:
     mutable CacheStatistics stats;
 };
 
+// LIFO Cache implementation
+template<typename Key, typename Value>
+class LIFOCache : public CacheInterface<Key, Value> {
+public:
+    explicit LIFOCache(size_t capacity);
+    
+    void put(const Key& key, const Value& value) override;
+    Value get(const Key& key) override;
+    bool contains(const Key& key) const override;
+    void remove(const Key& key) override;
+    void clear() override;
+    size_t size() const override;
+    size_t capacity() const override;
+    CacheStatistics getStatistics() const override;
+    void resetStatistics() override;
+    
+    // Enhanced features
+    void pin(const Key& key) override;
+    void unpin(const Key& key) override;
+    bool isPinned(const Key& key) const override;
+    void prefetch(const Key& key, const Value& value) override;
+    std::vector<Key> getKeys() const override;
+
+private:
+    using EntryType = CacheEntry<Key, Value>;
+    using EntryStack = std::stack<Key>;
+    using EntryMap = std::unordered_map<Key, EntryType>;
+    
+    void evict();
+    
+    const size_t maxCapacity;
+    EntryStack insertionOrder;
+    EntryMap entries;
+    std::unordered_set<Key> pinnedKeys;
+    mutable std::mutex cacheMutex;
+    mutable CacheStatistics stats;
+};
+
 // Cache manager to handle different policies
 template<typename Key, typename Value>
 class CacheManager {
@@ -223,12 +273,17 @@ public:
     void unpin(const Key& key);
     bool isPinned(const Key& key) const;
     void prefetch(const Key& key, const Value& value);
-    
-    // Analytics
+      // Analytics
     CacheStatistics getStatistics() const;
     void resetStatistics();
     void showCacheAnalytics() const;
     std::vector<Key> getHotKeys(size_t count = 10) const;
+    
+    // Hot file analytics
+    void showHotFileAnalytics(size_t topCount = 10) const;
+    std::vector<HotFileInfo<Key, Value>> getHotFileDetails(size_t count = 10) const;
+    void trackAccessPattern(const Key& key);
+    void monitorPerformance();
     
     // Maintenance
     void warmup(const std::vector<std::pair<Key, Value>>& data);

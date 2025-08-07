@@ -1,46 +1,51 @@
 #pragma once
 
-#include <cstdint>
-#include <vector>
-#include <memory>
 #include <string>
+#include <vector>
+#include <fstream>
+#include <memory>
+#include <windows.h>
 #include "common/error.hpp"
 
 namespace mtfs::storage {
 
-using BlockId = uint64_t;
-
-struct Block {
-    static constexpr size_t BLOCK_SIZE = 4096;  // 4KB blocks
-    uint8_t data[BLOCK_SIZE];
-};
+using BlockId = int;  // Type alias for block identifiers
 
 class BlockManager {
 public:
-    // Factory method
-    static std::shared_ptr<BlockManager> create(const std::string& devicePath);
+    static constexpr size_t BLOCK_SIZE = 4096;  // 4KB blocks
+    static constexpr size_t MAX_BLOCKS = 1024;  // Initial maximum blocks
+    static constexpr size_t BITMAP_BYTES = (MAX_BLOCKS + 7) / 8;  // Size of bitmap in bytes
 
-    // Block operations
-    virtual BlockId allocateBlock() = 0;
-    virtual void freeBlock(BlockId blockId) = 0;
-    virtual void readBlock(BlockId blockId, Block& block) = 0;
-    virtual void writeBlock(BlockId blockId, const Block& block) = 0;
-
-    // Batch operations
-    virtual std::vector<BlockId> allocateBlocks(size_t count) = 0;
-    virtual void readBlocks(const std::vector<BlockId>& blockIds, std::vector<Block>& blocks) = 0;
-    virtual void writeBlocks(const std::vector<BlockId>& blockIds, const std::vector<Block>& blocks) = 0;
-
-    // Management operations
-    virtual void format() = 0;
-    virtual void sync() = 0;
-    virtual size_t getFreeBlockCount() const = 0;
-    virtual size_t getTotalBlockCount() const = 0;
-
+    explicit BlockManager(const std::string& storagePath);
     ~BlockManager();
 
-protected:
-    BlockManager() = default;
+    // Block operations
+    bool writeBlock(int blockId, const std::vector<char>& data);
+    bool readBlock(int blockId, std::vector<char>& data);
+    int allocateBlock();  // Returns new block ID or -1 on failure
+    bool freeBlock(int blockId);
+    void formatStorage();
+
+    // Utility methods
+    size_t getTotalBlocks() const { return MAX_BLOCKS; }
+    size_t getFreeBlocks();  // Removed const as it modifies critical section
+    bool isBlockFree(int blockId);  // Removed const as it needs to lock
+
+private:
+    std::string storagePath;
+    std::fstream storageFile;
+    std::vector<uint8_t> blockBitmap;  // 1 = used, 0 = free
+    CRITICAL_SECTION cs;  // Windows critical section for thread safety
+
+    // Internal helper methods
+    bool initializeStorage();
+    void loadBitmap();
+    void saveBitmap();
+    bool validateBlockId(int blockId) const;
+    size_t getBlockOffset(int blockId) const;
+    bool setBit(size_t index, bool value);
+    bool getBit(size_t index);
 };
 
 } // namespace mtfs::storage 

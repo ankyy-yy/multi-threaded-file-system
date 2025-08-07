@@ -17,7 +17,7 @@ namespace mtfs::fs {
 using namespace mtfs::common;  // Add this to use exceptions from common namespace
 
 FileSystem::FileSystem(const std::string& rootPath, mtfs::common::AuthManager* auth)
-    : rootPath(rootPath), fileCache(CACHE_CAPACITY),
+    : rootPath(rootPath),
       enhancedCache(std::make_unique<cache::CacheManager<std::string, std::string>>(CACHE_CAPACITY)),
       authManager(auth),
       metadataFilePath(rootPath + "/.mtfs_metadata") {
@@ -217,7 +217,6 @@ bool FileSystem::deleteFile(const std::string& path) {
             throw FileNotFoundException(path);
         }
         enhancedCache->clear();
-        fileCache.clear();
         fileMetadataMap.erase(path);
         saveMetadata();
         return remove(fullPath.c_str()) == 0;
@@ -385,14 +384,11 @@ FileMetadata FileSystem::resolvePath(const std::string& path) {
 // Cache control methods
 void FileSystem::clearCache() {
     enhancedCache->clear();
-    fileCache.clear(); // Also clear legacy cache for compatibility
     LOG_INFO("File system cache cleared");
 }
 
 size_t FileSystem::getCacheSize() const {
-    return enhancedCache->getStatistics().totalAccesses > 0 ? 
-           enhancedCache->getStatistics().hits + enhancedCache->getStatistics().misses : 
-           fileCache.size();
+    return enhancedCache->getStatistics().hits + enhancedCache->getStatistics().misses;
 }
 
 // Enhanced cache management methods
@@ -635,13 +631,14 @@ void FileSystem::resetStats() {
 
 void FileSystem::showPerformanceDashboard() const {
     auto now = std::chrono::system_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::seconds>(now - stats.lastResetTime);
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(now - stats.lastResetTime);
     
     // Get enhanced cache statistics for accurate reporting
     auto cacheStats = enhancedCache->getStatistics();
     
     std::cout << "\n=================== PERFORMANCE DASHBOARD ===================\n";
-    std::cout << "Monitoring Period: " << duration.count() << " seconds\n";
+    std::cout << "Monitoring Period: " << duration.count() << " ms (" 
+              << std::fixed << std::setprecision(2) << duration.count() / 1000.0 << " seconds)\n";
     std::cout << "-----------------------------------------------------------\n";
     std::cout << "CACHE STATISTICS:\n";
     std::cout << "  Cache Hits: " << cacheStats.hits << "\n";

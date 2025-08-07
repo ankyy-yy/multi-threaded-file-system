@@ -302,20 +302,33 @@ void benchmark_file_read_write() {
         custom_end = std::chrono::high_resolution_clock::now();
         auto custom_read_duration = std::chrono::duration_cast<std::chrono::microseconds>(custom_end - custom_start);
         
-        // Display results with comparison        std::cout << "[STANDARD] File Write (10KB): " << write_duration.count() << " us" << std::endl;
-        std::cout << "[CUSTOM]   File Write (10KB): " << custom_write_duration.count() << " us";
+        // Display results with comparison
+        std::cout << "[STANDARD] File Write (10KB): " << write_duration.count() << " microseconds" << std::endl;
+        std::cout << "[CUSTOM]   File Write (10KB): " << custom_write_duration.count() << " microseconds";
         if (custom_write_duration.count() > 0) {
             double write_ratio = static_cast<double>(write_duration.count()) / custom_write_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << write_ratio << "x ";
-            std::cout << (write_ratio > 1 ? "slower" : "faster") << ")";
+            if (write_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << write_ratio << "x faster than standard)";
+            } else if (write_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_write_duration.count()) / write_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
-          std::cout << "[STANDARD] File Read (10KB):  " << read_duration.count() << " microseconds" << std::endl;
+        std::cout << "[STANDARD] File Read (10KB):  " << read_duration.count() << " microseconds" << std::endl;
         std::cout << "[CUSTOM]   File Read (10KB):  " << custom_read_duration.count() << " microseconds";
         if (custom_read_duration.count() > 0) {
             double read_ratio = static_cast<double>(read_duration.count()) / custom_read_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << read_ratio << "x ";
-            std::cout << (read_ratio > 1 ? "slower" : "faster") << ")";
+            if (read_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << read_ratio << "x faster than standard)";
+            } else if (read_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_read_duration.count()) / read_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
         
@@ -415,8 +428,14 @@ void benchmark_directory_operations() {
         std::cout << "[CUSTOM]   Create " << num_dirs << " directories: " << custom_create_duration.count() << " microseconds";
         if (custom_create_duration.count() > 0) {
             double create_ratio = static_cast<double>(create_duration.count()) / custom_create_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << create_ratio << "x ";
-            std::cout << (create_ratio > 1 ? "slower" : "faster") << ")";
+            if (create_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << create_ratio << "x faster than standard)";
+            } else if (create_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_create_duration.count()) / create_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
         
@@ -424,8 +443,14 @@ void benchmark_directory_operations() {
         std::cout << "[CUSTOM]   List directories:           " << custom_list_duration.count() << " microseconds (" << custom_dir_count << " found)";
         if (custom_list_duration.count() > 0) {
             double list_ratio = static_cast<double>(list_duration.count()) / custom_list_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << list_ratio << "x ";
-            std::cout << (list_ratio > 1 ? "slower" : "faster") << ")";
+            if (list_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << list_ratio << "x faster than standard)";
+            } else if (list_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_list_duration.count()) / list_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
         
@@ -571,8 +596,14 @@ void benchmark_file_operations() {
         std::cout << "[CUSTOM]   Copy " << num_files << " files:     " << custom_copy_duration.count() << " microseconds";
         if (custom_copy_duration.count() > 0) {
             double copy_ratio = static_cast<double>(copy_duration.count()) / custom_copy_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << copy_ratio << "x ";
-            std::cout << (copy_ratio > 1 ? "slower" : "faster") << ")";
+            if (copy_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << copy_ratio << "x faster than standard)";
+            } else if (copy_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_copy_duration.count()) / copy_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
         
@@ -580,8 +611,14 @@ void benchmark_file_operations() {
         std::cout << "[CUSTOM]   Move " << num_files << " files:     " << custom_move_duration.count() << " microseconds";
         if (custom_move_duration.count() > 0) {
             double move_ratio = static_cast<double>(move_duration.count()) / custom_move_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << move_ratio << "x ";
-            std::cout << (move_ratio > 1 ? "slower" : "faster") << ")";
+            if (move_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << move_ratio << "x faster than standard)";
+            } else if (move_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_move_duration.count()) / move_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
         
@@ -589,8 +626,14 @@ void benchmark_file_operations() {
         std::cout << "[CUSTOM]   Find .txt files:    " << custom_find_duration.count() << " microseconds (" << custom_found_files.size() << " found)";
         if (custom_find_duration.count() > 0) {
             double find_ratio = static_cast<double>(find_duration.count()) / custom_find_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << find_ratio << "x ";
-            std::cout << (find_ratio > 1 ? "slower" : "faster") << ")";
+            if (find_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << find_ratio << "x faster than standard)";
+            } else if (find_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_find_duration.count()) / find_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
         
@@ -598,8 +641,14 @@ void benchmark_file_operations() {
         std::cout << "[CUSTOM]   Delete " << num_files*2 << " files:   " << custom_delete_duration.count() << " microseconds";
         if (custom_delete_duration.count() > 0) {
             double delete_ratio = static_cast<double>(delete_duration.count()) / custom_delete_duration.count();
-            std::cout << " (" << std::fixed << std::setprecision(1) << delete_ratio << "x ";
-            std::cout << (delete_ratio > 1 ? "slower" : "faster") << ")";
+            if (delete_ratio > 1.1) {
+                std::cout << " (" << std::fixed << std::setprecision(1) << delete_ratio << "x faster than standard)";
+            } else if (delete_ratio < 0.9) {
+                double slower_ratio = static_cast<double>(custom_delete_duration.count()) / delete_duration.count();
+                std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+            } else {
+                std::cout << " (similar performance to standard)";
+            }
         }
         std::cout << std::endl;
         
@@ -832,12 +881,23 @@ void benchmark_cache_with_statistics() {
     }
     end_time = std::chrono::high_resolution_clock::now();
     auto std_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
-      std::cout << "[STANDARD] unordered_map:    " << std_duration.count() << " microseconds" << std::endl;
-    std::cout << "[CUSTOM]   LRU cache:        " << total_duration.count() << " microseconds" << std::endl;
-    std::cout << "[RESULT]   Difference: " << (total_duration.count() > std_duration.count() ? "+" : "") 
-              << (total_duration.count() - std_duration.count()) << " microseconds" << std::endl;
+    std::cout << "[STANDARD] unordered_map:    " << std_duration.count() << " microseconds" << std::endl;
+    std::cout << "[CUSTOM]   LRU cache:        " << total_duration.count() << " microseconds";
+    if (std_duration.count() > 0) {
+        double cache_ratio = static_cast<double>(std_duration.count()) / total_duration.count();
+        if (cache_ratio > 1.1) {
+            std::cout << " (" << std::fixed << std::setprecision(1) << cache_ratio << "x faster than standard)";
+        } else if (cache_ratio < 0.9) {
+            double slower_ratio = static_cast<double>(total_duration.count()) / std_duration.count();
+            std::cout << " (" << std::fixed << std::setprecision(1) << slower_ratio << "x slower than standard)";
+        } else {
+            std::cout << " (similar performance to standard)";
+        }
+    }
+    std::cout << std::endl;
     std::cout << "[STANDARD] Cache size: " << std_cache.size() << " entries (unbounded)" << std::endl;
-    std::cout << "[CUSTOM]   Cache size: " << cache.size() << " entries (bounded to " << cache.size() << ")" << std::endl;
+    std::cout << "[CUSTOM]   Cache size: " << cache.size() << " entries (bounded to 50)" << std::endl;
+    std::cout << "[NOTE]     LRU overhead includes eviction policy and bounded memory management" << std::endl;
 }
 
 // =============================================================================

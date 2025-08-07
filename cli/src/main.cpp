@@ -1,7 +1,7 @@
 #include "fs/filesystem.hpp"
 #include "cache/enhanced_cache.hpp"
 #include "common/logger.hpp"
-#include "storage/block_manager.h"
+#include "storage/block_manager.hpp"
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -68,7 +68,7 @@ void printUsage() {
               << "  restore-backup <backup_name> [target_directory]\n"
               << "  delete-backup <backup_name>\n"
               << "  list-backups\n"              << "  backup-dashboard\n"
-              << "  set-cache-policy <policy>    # LRU, LFU, FIFO\n"
+              << "  set-cache-policy <policy>    # LRU, LFU, FIFO, LIFO\n"
               << "  get-cache-policy\n"
               << "  resize-cache <size>\n"
               << "  pin-file <filename>\n"
@@ -389,15 +389,16 @@ int main() {
                 }
                 else if (cmd == "set-cache-policy") {
                     if (tokens.size() != 2) {
-                        std::cout << "Usage: set-cache-policy <policy>  # LRU, LFU, FIFO" << std::endl;
+                        std::cout << "Usage: set-cache-policy <policy>  # LRU, LFU, FIFO, LIFO" << std::endl;
                         continue;
                     }                    std::string policyStr = tokens[1];
                     CachePolicy policy;
                     if (policyStr == "LRU") policy = CachePolicy::LRU;
                     else if (policyStr == "LFU") policy = CachePolicy::LFU;
                     else if (policyStr == "FIFO") policy = CachePolicy::FIFO;
+                    else if (policyStr == "LIFO") policy = CachePolicy::LIFO;
                     else {
-                        std::cout << "Invalid policy. Use: LRU, LFU, or FIFO" << std::endl;
+                        std::cout << "Invalid policy. Use: LRU, LFU, FIFO, or LIFO" << std::endl;
                         continue;
                     }
                     fs->setCachePolicy(policy);

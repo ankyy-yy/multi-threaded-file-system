@@ -1,0 +1,408 @@
+================================================================================
+                MULTI-THREADED FILE SYSTEM - COMPLETE COMMAND REFERENCE
+================================================================================
+
+This document provides a comprehensive list of all available commands in the 
+Multi-Threaded File System CLI, organized by category for easy reference.
+
+================================================================================
+                                TABLE OF CONTENTS
+================================================================================
+
+1. AUTHENTICATION & USER MANAGEMENT
+2. FILE OPERATIONS
+3. DIRECTORY OPERATIONS
+4. FILE SEARCH & INFORMATION
+5. COMPRESSION OPERATIONS
+6. BACKUP & RESTORE OPERATIONS
+7. CACHE MANAGEMENT
+8. PERFORMANCE & ANALYTICS
+9. SYSTEM COMMANDS
+10. ADMIN TOOLS & BENCHMARKS
+
+================================================================================
+                        1. AUTHENTICATION & USER MANAGEMENT
+================================================================================
+
+COMMAND: login <username> <password>
+PURPOSE: Authenticate user and start session
+EXAMPLE: login john mypassword123
+NOTES:   - Required for most operations
+         - User must be registered first
+
+COMMAND: logout
+PURPOSE: End current user session
+EXAMPLE: logout
+NOTES:   - Logs out current user
+         - Some operations require login
+
+COMMAND: register <username> <password> [admin]
+PURPOSE: Create new user account
+EXAMPLE: register alice securepass
+         register bob adminpass admin
+NOTES:   - Optional 'admin' flag grants admin privileges
+         - Admin users can perform user management
+
+COMMAND: remove-user <username>
+PURPOSE: Delete user account (admin only)
+EXAMPLE: remove-user olduser
+NOTES:   - Requires admin privileges
+         - Cannot remove currently logged in user
+
+COMMAND: whoami
+PURPOSE: Display current user information
+EXAMPLE: whoami
+OUTPUT:  Shows username and admin status if applicable
+
+================================================================================
+                               2. FILE OPERATIONS
+================================================================================
+
+COMMAND: create-file <filename>
+PURPOSE: Create a new empty file
+EXAMPLE: create-file document.txt
+NOTES:   - Creates file in current directory
+         - File must not already exist
+
+COMMAND: write-file <filename> <content>
+PURPOSE: Write content to a file
+EXAMPLE: write-file notes.txt "This is my note"
+NOTES:   - Creates file if it doesn't exist
+         - Overwrites existing content
+         - Content can be quoted for spaces
+
+COMMAND: read-file <filename>
+PURPOSE: Display file contents
+EXAMPLE: read-file document.txt
+NOTES:   - Shows entire file content
+         - Uses cache for faster access
+
+COMMAND: delete-file <filename>
+PURPOSE: Remove a file
+EXAMPLE: delete-file oldfile.txt
+NOTES:   - Permanently removes file
+         - Cannot be undone without backup
+
+COMMAND: copy-file <source> <destination>
+PURPOSE: Copy file to new location
+EXAMPLE: copy-file data.txt backup/data.txt
+NOTES:   - Creates copy at destination
+         - Original file remains unchanged
+
+COMMAND: move-file <source> <destination>
+PURPOSE: Move file to new location
+EXAMPLE: move-file temp.txt archive/temp.txt
+NOTES:   - Moves file, original location is empty
+         - Can be used to rename with path
+
+COMMAND: rename-file <oldname> <newname>
+PURPOSE: Rename a file in same directory
+EXAMPLE: rename-file draft.txt final.txt
+NOTES:   - Changes filename only
+         - File stays in same location
+
+COMMAND: compress-file <filename>
+PURPOSE: Compress file to save space
+EXAMPLE: compress-file largefile.txt
+NOTES:   - Reduces file size
+         - File becomes compressed version
+
+COMMAND: decompress-file <filename>
+PURPOSE: Decompress a compressed file
+EXAMPLE: decompress-file largefile.txt
+NOTES:   - Restores original file size
+         - Only works on compressed files
+
+================================================================================
+                            3. DIRECTORY OPERATIONS
+================================================================================
+
+COMMAND: create-dir <directoryname>
+PURPOSE: Create a new directory
+EXAMPLE: create-dir projects
+NOTES:   - Creates directory in current location
+         - Directory must not already exist
+
+COMMAND: list-dir <directoryname>
+PURPOSE: List contents of directory
+EXAMPLE: list-dir projects
+         list-dir .
+NOTES:   - Shows all files and subdirectories
+         - Use "." for current directory
+
+================================================================================
+                        4. FILE SEARCH & INFORMATION
+================================================================================
+
+COMMAND: find-file <pattern> [directory]
+PURPOSE: Search for files matching pattern
+EXAMPLE: find-file "*.txt"
+         find-file "data" projects/
+NOTES:   - Supports wildcards (* and ?)
+         - Optional directory parameter
+         - Searches recursively
+
+COMMAND: file-info <filename>
+PURPOSE: Display detailed file information
+EXAMPLE: file-info document.txt
+OUTPUT:  - File name and size
+         - Type (file/directory)
+         - Permissions
+         - Creation and modification times
+
+================================================================================
+                           5. COMPRESSION OPERATIONS
+================================================================================
+
+COMMAND: compression-stats
+PURPOSE: Display compression statistics
+EXAMPLE: compression-stats
+OUTPUT:  - Total files compressed
+         - Original vs compressed bytes
+         - Overall compression ratio
+         - Space saved
+
+================================================================================
+                        6. BACKUP & RESTORE OPERATIONS
+================================================================================
+
+COMMAND: create-backup <backup_name>
+PURPOSE: Create backup of entire filesystem
+EXAMPLE: create-backup daily_backup_2025_08_07
+NOTES:   - Backs up all files and directories
+         - Backup name should be descriptive
+
+COMMAND: restore-backup <backup_name> [target_directory]
+PURPOSE: Restore from backup
+EXAMPLE: restore-backup daily_backup_2025_08_07
+         restore-backup old_backup ./restore_test/
+NOTES:   - Restores all files from backup
+         - Optional target directory
+
+COMMAND: delete-backup <backup_name>
+PURPOSE: Remove a backup
+EXAMPLE: delete-backup old_backup
+NOTES:   - Permanently removes backup
+         - Cannot be undone
+
+COMMAND: list-backups
+PURPOSE: Show all available backups
+EXAMPLE: list-backups
+OUTPUT:  Lists all backup names and count
+
+COMMAND: backup-dashboard
+PURPOSE: Display backup system overview
+EXAMPLE: backup-dashboard
+OUTPUT:  Comprehensive backup statistics
+
+================================================================================
+                              7. CACHE MANAGEMENT
+================================================================================
+
+COMMAND: set-cache-policy <policy>
+PURPOSE: Change cache replacement policy
+EXAMPLE: set-cache-policy LRU
+         set-cache-policy LFU
+         set-cache-policy FIFO
+         set-cache-policy LIFO
+OPTIONS: - LRU: Least Recently Used
+         - LFU: Least Frequently Used
+         - FIFO: First In, First Out
+         - LIFO: Last In, First Out
+
+COMMAND: get-cache-policy
+PURPOSE: Display current cache policy
+EXAMPLE: get-cache-policy
+OUTPUT:  Current cache replacement policy
+
+COMMAND: resize-cache <size>
+PURPOSE: Change cache size
+EXAMPLE: resize-cache 1000
+NOTES:   - Size in number of entries
+         - Larger cache = better performance
+
+COMMAND: pin-file <filename>
+PURPOSE: Keep file permanently in cache
+EXAMPLE: pin-file important.txt
+NOTES:   - File won't be evicted from cache
+         - Use for frequently accessed files
+
+COMMAND: unpin-file <filename>
+PURPOSE: Remove pin from file
+EXAMPLE: unpin-file important.txt
+NOTES:   - File can now be evicted normally
+         - Reverses pin-file command
+
+COMMAND: prefetch-file <filename>
+PURPOSE: Load file into cache proactively
+EXAMPLE: prefetch-file bigdata.txt
+NOTES:   - Loads file before it's needed
+         - Improves future access speed
+
+COMMAND: cache-analytics
+PURPOSE: Display detailed cache performance
+EXAMPLE: cache-analytics
+OUTPUT:  - Cache hit/miss ratios
+         - Performance metrics
+         - Usage patterns
+
+COMMAND: hot-files [count]
+PURPOSE: Show most frequently accessed files
+EXAMPLE: hot-files
+         hot-files 20
+NOTES:   - Default shows top 10 files
+         - Helps identify cache candidates
+
+================================================================================
+                          8. PERFORMANCE & ANALYTICS
+================================================================================
+
+COMMAND: show-stats
+PURPOSE: Display system performance statistics
+EXAMPLE: show-stats
+OUTPUT:  - Operation counts
+         - Performance metrics
+         - Cache statistics
+         - Threading information
+
+COMMAND: reset-stats
+PURPOSE: Clear all performance counters
+EXAMPLE: reset-stats
+NOTES:   - Resets all statistics to zero
+         - Useful for benchmarking
+
+================================================================================
+                              9. SYSTEM COMMANDS
+================================================================================
+
+COMMAND: help
+PURPOSE: Display list of available commands
+EXAMPLE: help
+OUTPUT:  Quick reference of all commands
+
+COMMAND: exit
+PURPOSE: Exit the CLI application
+EXAMPLE: exit
+NOTES:   - Properly shuts down filesystem
+         - Saves any pending data
+
+================================================================================
+                         10. ADMIN TOOLS & BENCHMARKS
+================================================================================
+
+EXECUTABLE: fs_benchmark.exe
+PURPOSE: Run filesystem performance benchmarks
+LOCATION: build/benchmark/Debug/fs_benchmark.exe
+FEATURES: - Tests file operations speed
+          - Compares with/without threading
+          - Cache performance analysis
+
+EXECUTABLE: benchmark_main.exe
+PURPOSE: Comprehensive benchmark suite
+LOCATION: build/benchmark/Debug/benchmark_main.exe
+FEATURES: - Multiple test scenarios
+          - Threading vs single-threaded comparison
+          - Performance metrics
+
+EXECUTABLE: real_comparison_benchmark.exe
+PURPOSE: Real-world scenario benchmarks
+LOCATION: build/benchmark/Debug/real_comparison_benchmark.exe
+FEATURES: - Realistic workload simulation
+          - Multi-threaded performance analysis
+
+EXECUTABLE: threading_demo.exe
+PURPOSE: Demonstrate threading capabilities
+LOCATION: build/Debug/threading_demo.exe
+FEATURES: - Parallel file operations
+          - Async processing examples
+          - Threading statistics
+
+================================================================================
+                                  BUILD COMMANDS
+================================================================================
+
+BUILD: cmake --build build
+PURPOSE: Compile entire project
+NOTES:   - Builds all executables
+         - Run from project root directory
+
+BUILD: cmake --build build --target fs_benchmark
+PURPOSE: Build specific benchmark
+NOTES:   - Builds only specified target
+
+================================================================================
+                                USAGE EXAMPLES
+================================================================================
+
+BASIC FILE WORKFLOW:
+> register admin password123 admin
+> login admin password123
+> create-file welcome.txt
+> write-file welcome.txt "Welcome to the Multi-Threaded File System!"
+> read-file welcome.txt
+> file-info welcome.txt
+
+BACKUP WORKFLOW:
+> create-backup system_backup_$(date)
+> list-backups
+> delete-file important.txt
+> restore-backup system_backup_$(date)
+
+CACHE OPTIMIZATION:
+> set-cache-policy LRU
+> resize-cache 500
+> pin-file frequently_used.txt
+> prefetch-file large_dataset.txt
+> cache-analytics
+
+PERFORMANCE MONITORING:
+> reset-stats
+> # ... perform operations ...
+> show-stats
+> hot-files 5
+
+================================================================================
+                                   NOTES
+================================================================================
+
+1. AUTHENTICATION:
+   - Most operations require user login
+   - Admin users have additional privileges
+   - System maintains user sessions
+
+2. THREADING:
+   - All file operations use multi-threading
+   - Improved performance for concurrent operations
+   - Thread-safe cache implementation
+
+3. CACHING:
+   - Intelligent caching improves performance
+   - Multiple cache policies available
+   - Cache analytics help optimize settings
+
+4. BACKUPS:
+   - Full filesystem backup capability
+   - Incremental and differential options
+   - Backup verification and restoration
+
+5. COMPRESSION:
+   - Built-in file compression
+   - Automatic compression statistics
+   - Space-saving capabilities
+
+6. PERFORMANCE:
+   - Real-time performance monitoring
+   - Detailed analytics and metrics
+   - Benchmarking tools included
+
+================================================================================
+                                END OF REFERENCE
+================================================================================
+
+For technical support or additional information, refer to:
+- README.md: Project overview and setup
+- ARCHITECTURE.md: Technical implementation details
+- Source code documentation in each module
+
+Last updated: August 7, 2025
+Version: 1.0 - Multi-Threaded File System with Cache Management

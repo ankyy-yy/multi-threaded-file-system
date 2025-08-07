@@ -7,6 +7,8 @@ find_package(GTest QUIET)
 if(GTest_FOUND)
     add_executable(unit_tests
         test_filesystem.cpp
+        test_cache.cpp
+        test_lifo_cache.cpp
     )
 
     target_link_libraries(unit_tests
@@ -14,7 +16,6 @@ if(GTest_FOUND)
             fs
             cache
             storage
-            threading
             journal
             common
             gtest
@@ -27,7 +28,7 @@ endif()
 
 # Integration test (independent of GTest)
 add_executable(integration_test
-    integration_test.cpp
+    src/integration_test.cpp
 )
 
 target_include_directories(integration_test
@@ -42,6 +43,7 @@ target_link_libraries(integration_test
         cache
         storage
         common
+        journal
 )
 
 # Add the test to CTest

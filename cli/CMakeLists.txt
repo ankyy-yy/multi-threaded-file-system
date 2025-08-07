@@ -14,6 +14,7 @@ target_include_directories(mtfs_cli
         ${CMAKE_SOURCE_DIR}/cache/include
         ${CMAKE_SOURCE_DIR}/storage/include
         ${CMAKE_SOURCE_DIR}/journal/include
+        ${CMAKE_SOURCE_DIR}/threading/include
 )
 
 target_link_libraries(mtfs_cli
@@ -23,4 +24,5 @@ target_link_libraries(mtfs_cli
         storage
         common
         journal
+        threading
 ) 

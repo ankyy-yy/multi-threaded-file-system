@@ -28,9 +28,29 @@ add_subdirectory(common)
 add_subdirectory(cache)
 add_subdirectory(storage)
 add_subdirectory(journal)
+add_subdirectory(threading)
 add_subdirectory(test)
 add_subdirectory(cli)
 add_subdirectory(benchmark)
+
+# Create threading demo executable
+add_executable(threading_demo threading_demo.cpp)
+target_link_libraries(threading_demo
+    threading
+    fs
+    common
+    cache
+    storage
+    journal
+)
+target_include_directories(threading_demo PRIVATE
+    threading/include
+    fs/include
+    common/include
+    cache/include
+    storage/include
+    journal/include
+)
 
 # Enable testing
 enable_testing()

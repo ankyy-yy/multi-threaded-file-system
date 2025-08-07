@@ -1,6 +1,6 @@
 # Multi-Threaded File System With Cache Management
 
-A high-performance file system implementation with multi-threading support and advanced cache management capabilities.
+A high-performance file system implementation with full multi-threading support, parallel operations, and advanced cache management capabilities.
 
 ## Table of Contents
 1. [Prerequisites](#prerequisites)
@@ -127,7 +127,20 @@ hot-files 3
 ```
 *Shows cache configuration, file pinning, prefetching, and analytics.*
 
-### 7. System Statistics
+### 7. Multi-Threading Operations
+**Async file operations and parallel processing:**
+```bash
+thread-pool-status
+set-thread-pool-size 8
+async-copy-file source.txt destination.txt
+batch-copy-files file1.txt:copy1.txt file2.txt:copy2.txt
+parallel-backup mybackup ./important_files
+show-async-stats
+wait-for-all-tasks
+```
+*Demonstrates parallel file operations, async processing, and background tasks.*
+
+### 8. System Statistics
 **Statistics viewing and management:**
 ```bash
 show-stats
@@ -135,7 +148,7 @@ reset-stats
 ```
 *Displays and resets file system performance statistics.*
 
-### 8. Exit Application
+### 9. Exit Application
 ```bash
 exit
 ```
@@ -221,6 +234,18 @@ cache-analytics
 hot-files 5
 ```
 
+### Multi-Threading Tests
+```bash
+thread-pool-status
+set-thread-pool-size 8
+async-read-file test1_renamed.txt
+async-write-file async_test.txt "Async file content"
+batch-copy-files test1.txt:batch1.txt test2.txt:batch2.txt
+parallel-backup threading_test_backup ./
+show-async-stats
+wait-for-all-tasks
+```
+
 ### Statistics Tests
 ```bash
 show-stats
@@ -261,8 +286,8 @@ Multi-Threaded-File-System-With-Cache-Management/
 ├── cache/               # Cache management system
 ├── storage/             # Storage layer implementation
 ├── journal/             # Journaling system
+├── threading/           # Multi-threading and parallel operations
 ├── common/              # Common utilities and shared code
-├── threading/           # Threading utilities
 ├── test/                # Test suite
 ├── benchmark/           # Performance benchmarking tools
 ├── docs/                # Documentation
@@ -272,11 +297,11 @@ Multi-Threaded-File-System-With-Cache-Management/
 ### Component Details
 - **`cli/`**: Interactive command-line interface with full feature access
 - **`fs/`**: Core file system operations, compression, and backup management
-- **`cache/`**: LRU cache implementation with advanced features
+- **`cache/`**: Enhanced cache implementation with multiple policies (LRU, LFU, FIFO, LIFO)
 - **`storage/`**: Low-level storage operations and block management
 - **`journal/`**: Transaction logging and crash recovery
+- **`threading/`**: Thread pool, async operations, parallel backup, concurrent cache
 - **`common/`**: Shared utilities, data structures, and helper functions
-- **`threading/`**: Thread pool and synchronization primitives
 - **`test/`**: Comprehensive test suite for all components
 - **`benchmark/`**: Performance measurement and comparison tools
 
@@ -371,10 +396,12 @@ ctest
 
 ## Performance Characteristics
 
-### Multi-Threading Benefits
-- **Concurrent file operations**: Up to 4x throughput improvement
-- **Cache efficiency**: Reduced contention with fine-grained locking
-- **Background operations**: Non-blocking backup and compression
+### Multi-Threading Architecture
+- **Thread Pool**: Configurable worker threads for parallel processing
+- **Async File Operations**: Non-blocking file I/O with futures and promises
+- **Parallel Backup System**: Multi-threaded backup creation and verification
+- **Concurrent Cache**: Sharded cache with fine-grained locking for optimal performance
+- **Background Processing**: Async compression, cleanup, and optimization tasks
 
 ### Cache Management
 - **LRU eviction policy**: Optimal for temporal locality
@@ -392,4 +419,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ---
 
-**Note**: This is a demonstration project showcasing advanced file system concepts including multi-threading, caching, compression, and backup management with comprehensive benchmarking capabilities.
+**Note**: This is a comprehensive multi-threaded file system project showcasing advanced concepts including parallel processing, async I/O, concurrent caching, thread pools, and distributed backup operations with real-time performance monitoring.

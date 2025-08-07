@@ -9,7 +9,7 @@
 #include <random>
 
 // Include your actual project headers
-#include "cache/lru_cache.hpp"
+#include "cache/enhanced_cache.hpp"
 #include "fs/filesystem.hpp"
 #include "fs/backup_manager.hpp"
 #include "fs/compression.hpp"
@@ -81,9 +81,9 @@ void run_cache_benchmarks() {
         }
     }, 20);
     
-    // YOUR CUSTOM: mtfs::cache::LRUCache (with eviction, limited size)
-    SimpleBenchmark::benchmark("YOUR CUSTOM: mtfs::cache::LRUCache", [&]() {
-        mtfs::cache::LRUCache<std::string, std::string> your_cache(100); // Limited to 100 items
+    // YOUR CUSTOM: mtfs::cache::EnhancedLRUCache (with eviction, limited size)
+    SimpleBenchmark::benchmark("YOUR CUSTOM: mtfs::cache::EnhancedLRUCache", [&]() {
+        mtfs::cache::EnhancedLRUCache<std::string, std::string> your_cache(100); // Limited to 100 items
         
         // Fill cache (will trigger eviction after 100 items)
         for (int i = 0; i < num_operations; ++i) {
@@ -105,8 +105,8 @@ void run_cache_benchmarks() {
     }, 20);
     
     // REALISTIC SCENARIO: Cache hit performance (where YOUR cache shines)
-    SimpleBenchmark::benchmark("REALISTIC: LRU Cache Hot Data (90% hits)", [&]() {
-        mtfs::cache::LRUCache<std::string, std::string> hot_cache(50);
+    SimpleBenchmark::benchmark("REALISTIC: EnhancedLRU Cache Hot Data (90% hits)", [&]() {
+        mtfs::cache::EnhancedLRUCache<std::string, std::string> hot_cache(50);
         
         // Pre-populate with frequently accessed data
         for (int i = 0; i < 45; ++i) {
@@ -161,13 +161,13 @@ void run_filesystem_benchmarks() {
     // YOUR CUSTOM: mtfs::fs::FileSystem (with caching, compression, etc.)
     SimpleBenchmark::benchmark("YOUR CUSTOM: mtfs::fs::FileSystem", [&]() {
         try {
-            mtfs::fs::FileSystem your_fs("test_fs_root");
+            auto your_fs = mtfs::fs::FileSystem::create("test_fs_root");
             
             // Write (with your custom caching and compression)
-            your_fs.writeFile("test_file.txt", test_data);
+            your_fs->writeFile("test_file.txt", test_data);
             
             // Read (with your custom caching)
-            auto content = your_fs.readFile("test_file.txt");
+            auto content = your_fs->readFile("test_file.txt");
             
             volatile auto size = content.size(); // Prevent optimization
         } catch (...) {
@@ -214,12 +214,12 @@ void run_backup_benchmarks() {
     // YOUR CUSTOM: mtfs::fs::BackupManager (with compression, versioning, etc.)
     SimpleBenchmark::benchmark("YOUR CUSTOM: mtfs::fs::BackupManager", [&]() {
         try {
-            mtfs::fs::BackupManager your_backup;
+            mtfs::fs::BackupManager your_backup("benchmark_backup_dir");
             
             // Create backup with your custom features (compression, metadata, etc.)
-            your_backup.createBackup("test_source", "your_backup_dest");
+            your_backup.createBackup("test_backup", "test_source");
             
-            std::filesystem::remove_all("your_backup_dest");
+            std::filesystem::remove_all("benchmark_backup_dir");
         } catch (...) {
             // Handle any errors
         }
@@ -245,16 +245,14 @@ void run_compression_benchmarks() {
         volatile auto size = copy.size(); // Prevent optimization
     }, 100);
     
-    // YOUR CUSTOM: mtfs::fs::Compression
-    SimpleBenchmark::benchmark("YOUR CUSTOM: mtfs::fs::Compression", [&]() {
+    // YOUR CUSTOM: mtfs::fs::FileCompression
+    SimpleBenchmark::benchmark("YOUR CUSTOM: mtfs::fs::FileCompression", [&]() {
         try {
-            mtfs::fs::Compression your_compressor;
-            
             // Compress
-            auto compressed = your_compressor.compress(repetitive_data);
+            auto compressed = mtfs::fs::FileCompression::compress(repetitive_data);
             
             // Decompress to verify
-            auto decompressed = your_compressor.decompress(compressed);
+            auto decompressed = mtfs::fs::FileCompression::decompress(compressed);
             
             volatile auto comp_size = compressed.size();
             volatile auto decomp_size = decompressed.size();
@@ -265,8 +263,7 @@ void run_compression_benchmarks() {
     
     // Show compression effectiveness
     try {
-        mtfs::fs::Compression compressor;
-        auto compressed = compressor.compress(repetitive_data);
+        auto compressed = mtfs::fs::FileCompression::compress(repetitive_data);
         double ratio = static_cast<double>(compressed.size()) / repetitive_data.size();
         std::cout << "Compression ratio: " << ratio << " (original: " << repetitive_data.size() 
                   << " bytes -> compressed: " << compressed.size() << " bytes)" << std::endl;
@@ -351,13 +348,13 @@ int main(int argc, char* argv[]) {
     std::cout << "Total execution time: " << duration.count() << " ms" << std::endl;
     std::cout << std::endl;
     std::cout << "KEY INSIGHTS - Why Your Custom Implementations Matter:" << std::endl;
-    std::cout << "• YOUR LRUCache: Provides memory-bounded caching with LRU eviction" << std::endl;
+    std::cout << "• YOUR EnhancedLRUCache: Provides memory-bounded caching with LRU eviction" << std::endl;
     std::cout << "• Standard unordered_map: No size limits, can consume unlimited memory" << std::endl;
     std::cout << "• YOUR FileSystem: Includes caching, compression, metadata, security" << std::endl;
     std::cout << "• Standard fstream: Basic I/O only, no caching or compression" << std::endl;
     std::cout << "• YOUR BackupManager: Versioning, compression, incremental backups" << std::endl;
     std::cout << "• Standard filesystem::copy: Simple copying, no advanced features" << std::endl;
-    std::cout << "• YOUR Compression: Reduces storage space and I/O time" << std::endl;
+    std::cout << "• YOUR FileCompression: Reduces storage space and I/O time" << std::endl;
     std::cout << "• No compression: Uses more storage and bandwidth" << std::endl;
     
     return 0;

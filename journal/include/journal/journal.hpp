@@ -4,9 +4,9 @@
 #include <vector>
 #include <memory>
 #include <chrono>
+#include <string>
 #include "common/error.hpp"
 #include "storage/block_manager.hpp"
-#include <string>
 
 namespace mtfs::journal {
 
@@ -20,46 +20,49 @@ enum class JournalEntryType {
 };
 
 struct JournalEntry {
-    uint64_t sequenceNumber;
+    uint64_t sequenceNumber{0};
     JournalEntryType type;
     std::chrono::system_clock::time_point timestamp;
     std::vector<storage::BlockId> blocks;
     std::vector<uint8_t> metadata;
+    
+    JournalEntry() : timestamp(std::chrono::system_clock::now()) {}
 };
 
 class Journal {
 public:
-    // Factory method
-    static std::shared_ptr<Journal> create(std::shared_ptr<storage::BlockManager> blockManager);
-
-    // Journal operations
-    virtual void beginTransaction() = 0;
-    virtual void commitTransaction() = 0;
-    virtual void rollbackTransaction() = 0;
-
-    // Logging operations
-    virtual void logEntry(const JournalEntry& entry) = 0;
-    virtual std::vector<JournalEntry> getEntries(uint64_t fromSequence, uint64_t toSequence) = 0;
-
-    // Recovery operations
-    virtual bool needsRecovery() = 0;
-    virtual void recover() = 0;
-    virtual void checkpoint() = 0;
-
-    // Management
-    virtual void clear() = 0;
-    virtual size_t size() const = 0;
-    virtual uint64_t getLastSequenceNumber() const = 0;
-
-    Journal() = default;
-    ~Journal() = default;
+    // Factory method for future extensibility
+    static std::shared_ptr<Journal> create(std::shared_ptr<storage::BlockManager> blockManager = nullptr);
 
     // Core journal operations
     void initialize();
     void logOperation(const std::string& operation);
+    void recover();
+    void clear();
+    
+    // Transaction support (basic implementation)
+    void beginTransaction();
+    void commitTransaction();
+    void rollbackTransaction();
 
-protected:
-    // Private members can be added later
+    // Entry management
+    void logEntry(const JournalEntry& entry);
+    std::vector<JournalEntry> getEntries(uint64_t fromSequence, uint64_t toSequence) const;
+    
+    // Status and management
+    bool needsRecovery() const;
+    void checkpoint();
+    size_t size() const;
+    uint64_t getLastSequenceNumber() const;
+
+    Journal() = default;
+    ~Journal() = default;
+
+private:
+    std::vector<JournalEntry> entries;
+    uint64_t currentSequence{0};
+    bool inTransaction{false};
+    std::shared_ptr<storage::BlockManager> blockManager;
 };
 
 } // namespace mtfs::journal 

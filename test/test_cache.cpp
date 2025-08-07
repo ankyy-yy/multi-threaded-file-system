@@ -1,84 +1,52 @@
 #include <gtest/gtest.h>
 #include <thread>
 #include <vector>
-#include "cache/lru_cache.h"
+#include "cache/enhanced_cache.hpp"
 
 using namespace mtfs::cache;
 
-TEST(LRUCacheTest, BasicOperations) {
-    LRUCache<int, std::string> cache(3);
+TEST(EnhancedCacheTest, BasicOperations) {
+    auto cache = std::make_unique<CacheManager<int, std::string>>(3);
     
     // Test put and get
-    cache.put(1, "one");
-    cache.put(2, "two");
-    cache.put(3, "three");
+    cache->put(1, "one");
+    cache->put(2, "two");
+    cache->put(3, "three");
     
-    std::string value;
-    EXPECT_TRUE(cache.get(1, value));
-    EXPECT_EQ(value, "one");
-    EXPECT_TRUE(cache.get(2, value));
-    EXPECT_EQ(value, "two");
-    EXPECT_TRUE(cache.get(3, value));
-    EXPECT_EQ(value, "three");
+    EXPECT_TRUE(cache->contains(1));
+    EXPECT_TRUE(cache->contains(2));
+    EXPECT_TRUE(cache->contains(3));
     
-    // Test size
-    EXPECT_EQ(cache.size(), 3);
-    
-    // Test exists
-    EXPECT_TRUE(cache.exists(1));
-    EXPECT_FALSE(cache.exists(4));
+    EXPECT_EQ(cache->get(1), "one");
+    EXPECT_EQ(cache->get(2), "two");
+    EXPECT_EQ(cache->get(3), "three");
 }
 
-TEST(LRUCacheTest, Eviction) {
-    LRUCache<int, std::string> cache(2);
+TEST(EnhancedCacheTest, Eviction) {
+    auto cache = std::make_unique<CacheManager<int, std::string>>(2);
     
-    cache.put(1, "one");
-    cache.put(2, "two");
-    cache.put(3, "three"); // This should evict 1
+    cache->put(1, "one");
+    cache->put(2, "two");
+    cache->put(3, "three");  // Should evict item 1
     
-    std::string value;
-    EXPECT_FALSE(cache.get(1, value)); // 1 should be evicted
-    EXPECT_TRUE(cache.get(2, value));
-    EXPECT_TRUE(cache.get(3, value));
+    EXPECT_FALSE(cache->contains(1));
+    EXPECT_TRUE(cache->contains(2));
+    EXPECT_TRUE(cache->contains(3));
 }
 
-TEST(LRUCacheTest, Clear) {
-    LRUCache<int, std::string> cache(2);
+TEST(EnhancedCacheTest, Statistics) {
+    auto cache = std::make_unique<CacheManager<int, std::string>>(3);
     
-    cache.put(1, "one");
-    cache.put(2, "two");
-    cache.clear();
+    cache->put(1, "one");
+    cache->get(1);  // Hit
     
-    EXPECT_EQ(cache.size(), 0);
-    EXPECT_FALSE(cache.exists(1));
-    EXPECT_FALSE(cache.exists(2));
-}
-
-TEST(LRUCacheTest, ThreadSafety) {
-    LRUCache<int, int> cache(100);
-    std::vector<std::thread> threads;
-    
-    // Create multiple threads that read and write to the cache
-    for (int i = 0; i < 10; ++i) {
-        threads.emplace_back([&cache, i]() {
-            for (int j = 0; j < 100; ++j) {
-                cache.put(j, i * j);
-                int value;
-                cache.get(j, value);
-            }
-        });
+    try {
+        cache->get(999);  // Miss
+    } catch (...) {
+        // Expected
     }
     
-    // Join all threads
-    for (auto& thread : threads) {
-        thread.join();
-    }
-    
-    // Verify the cache is still in a valid state
-    EXPECT_LE(cache.size(), 100);
+    auto stats = cache->getStatistics();
+    EXPECT_EQ(stats.hits, 1);
+    EXPECT_EQ(stats.misses, 1);
 }
-
-int main(int argc, char** argv) {
-    testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
-} 

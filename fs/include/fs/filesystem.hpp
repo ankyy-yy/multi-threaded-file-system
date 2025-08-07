@@ -6,9 +6,9 @@
 #include <cstdint>
 #include <chrono>
 #include <unordered_map>
+#include <future>
 #include "common/error.hpp"
 #include "common/auth.hpp"
-#include "cache/lru_cache.h"
 #include "cache/enhanced_cache.hpp"
 #include "fs/compression.hpp"
 #include "fs/backup_manager.hpp"
@@ -77,6 +77,20 @@ public:
     void mount();
     void unmount();
     bool exists(const std::string& path);
+    
+    // Async file operations (multi-threaded)
+    std::future<std::string> readFileAsync(const std::string& path);
+    std::future<bool> writeFileAsync(const std::string& path, const std::string& content);
+    std::future<bool> copyFileAsync(const std::string& source, const std::string& destination);
+    std::future<bool> moveFileAsync(const std::string& source, const std::string& destination);
+    std::future<bool> deleteFileAsync(const std::string& path);
+    std::future<bool> createDirectoryAsync(const std::string& path);
+    std::future<std::vector<std::string>> listDirectoryAsync(const std::string& path);
+    
+    // Batch async operations
+    std::future<std::vector<bool>> batchCopyAsync(const std::vector<std::pair<std::string, std::string>>& operations);
+    std::future<std::vector<bool>> batchDeleteAsync(const std::vector<std::string>& paths);
+    
       // Cache control
     void clearCache();
     size_t getCacheSize() const;
@@ -129,9 +143,6 @@ private:
     // Enhanced cache for file contents
     static constexpr size_t CACHE_CAPACITY = 1000;
     std::unique_ptr<cache::CacheManager<std::string, std::string>> enhancedCache;
-    
-    // Legacy cache for compatibility
-    cache::LRUCache<std::string, std::string> fileCache;
     
     // Performance statistics
     mutable PerformanceStats stats;
