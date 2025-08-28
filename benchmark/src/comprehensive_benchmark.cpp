@@ -1,4 +1,4 @@
-﻿#include <iostream>
+#include <iostream>
 #include <chrono>
 #include <string>
 #include <vector>
@@ -303,8 +303,9 @@ void benchmark_file_read_write() {
         auto custom_read_duration = std::chrono::duration_cast<std::chrono::microseconds>(custom_end - custom_start);
         
         // Display results with comparison
-        std::cout << "[STANDARD] File Write (10KB): " << write_duration.count() << " microseconds" << std::endl;
-        std::cout << "[CUSTOM]   File Write (10KB): " << custom_write_duration.count() << " microseconds";
+        std::cout << std::fixed << std::setprecision(3);
+        std::cout << "[STANDARD] File Write (10KB): " << write_duration.count() / 1000.0 << " ms" << std::endl;
+        std::cout << "[CUSTOM]   File Write (10KB): " << custom_write_duration.count() / 1000.0 << " ms";
         if (custom_write_duration.count() > 0) {
             double write_ratio = static_cast<double>(write_duration.count()) / custom_write_duration.count();
             if (write_ratio > 1.1) {
@@ -317,8 +318,8 @@ void benchmark_file_read_write() {
             }
         }
         std::cout << std::endl;
-        std::cout << "[STANDARD] File Read (10KB):  " << read_duration.count() << " microseconds" << std::endl;
-        std::cout << "[CUSTOM]   File Read (10KB):  " << custom_read_duration.count() << " microseconds";
+        std::cout << "[STANDARD] File Read (10KB):  " << read_duration.count() / 1000.0 << " ms" << std::endl;
+        std::cout << "[CUSTOM]   File Read (10KB):  " << custom_read_duration.count() / 1000.0 << " ms";
         if (custom_read_duration.count() > 0) {
             double read_ratio = static_cast<double>(read_duration.count()) / custom_read_duration.count();
             if (read_ratio > 1.1) {
@@ -338,8 +339,8 @@ void benchmark_file_read_write() {
         fs->deleteFile("custom_benchmark_test.txt");
         
     } catch (const std::exception& e) {
-        std::cout << "[CUSTOM]   Error: " << e.what() << std::endl;        std::cout << "[STANDARD] File Write (10KB): " << write_duration.count() << " microseconds" << std::endl;
-        std::cout << "[STANDARD] File Read (10KB):  " << read_duration.count() << " microseconds" << std::endl;
+        std::cout << "[CUSTOM]   Error: " << e.what() << std::endl;        std::cout << "[STANDARD] File Write (10KB): " << write_duration.count() << " ms" << std::endl;
+        std::cout << "[STANDARD] File Read (10KB):  " << read_duration.count() << " ms" << std::endl;
         std::cout << "[RESULT]   Data integrity:    " << (data == read_data ? "PASS" : "FAIL") << std::endl;
     }
     
@@ -424,8 +425,9 @@ void benchmark_directory_operations() {
         }
         
         // Display results with comparison
-        std::cout << "[STANDARD] Create " << num_dirs << " directories: " << create_duration.count() << " microseconds" << std::endl;
-        std::cout << "[CUSTOM]   Create " << num_dirs << " directories: " << custom_create_duration.count() << " microseconds";
+        std::cout << std::fixed << std::setprecision(3);
+        std::cout << "[STANDARD] Create " << num_dirs << " directories: " << create_duration.count() / 1000.0 << " ms" << std::endl;
+        std::cout << "[CUSTOM]   Create " << num_dirs << " directories: " << custom_create_duration.count() / 1000.0 << " ms";
         if (custom_create_duration.count() > 0) {
             double create_ratio = static_cast<double>(create_duration.count()) / custom_create_duration.count();
             if (create_ratio > 1.1) {
@@ -439,8 +441,8 @@ void benchmark_directory_operations() {
         }
         std::cout << std::endl;
         
-        std::cout << "[STANDARD] List directories:           " << list_duration.count() << " microseconds (" << files.size() << " found)" << std::endl;
-        std::cout << "[CUSTOM]   List directories:           " << custom_list_duration.count() << " microseconds (" << custom_dir_count << " found)";
+        std::cout << "[STANDARD] List directories:           " << list_duration.count() / 1000.0 << " ms (" << files.size() << " found)" << std::endl;
+        std::cout << "[CUSTOM]   List directories:           " << custom_list_duration.count() / 1000.0 << " ms (" << custom_dir_count << " found)";
         if (custom_list_duration.count() > 0) {
             double list_ratio = static_cast<double>(list_duration.count()) / custom_list_duration.count();
             if (list_ratio > 1.1) {
@@ -454,14 +456,14 @@ void benchmark_directory_operations() {
         }
         std::cout << std::endl;
         
-        std::cout << "[STANDARD] Delete " << num_dirs << " directories: " << delete_duration.count() << " microseconds" << std::endl;
+        std::cout << "[STANDARD] Delete " << num_dirs << " directories: " << delete_duration.count() / 1000.0 << " ms" << std::endl;
         std::cout << "[CUSTOM]   Note: Directory deletion not implemented in CLI" << std::endl;
         
     } catch (const std::exception& e) {
         std::cout << "[CUSTOM]   Error: " << e.what() << std::endl;
-        std::cout << "[STANDARD] Create " << num_dirs << " directories: " << create_duration.count() << " microseconds" << std::endl;
-        std::cout << "[STANDARD] List directories:           " << list_duration.count() << " microseconds (" << files.size() << " found)" << std::endl;
-        std::cout << "[STANDARD] Delete " << num_dirs << " directories: " << delete_duration.count() << " microseconds" << std::endl;
+        std::cout << "[STANDARD] Create " << num_dirs << " directories: " << create_duration.count() / 1000.0 << " ms" << std::endl;
+        std::cout << "[STANDARD] List directories:           " << list_duration.count() / 1000.0 << " ms (" << files.size() << " found)" << std::endl;
+        std::cout << "[STANDARD] Delete " << num_dirs << " directories: " << delete_duration.count() / 1000.0 << " ms" << std::endl;
     }
 }
 
@@ -592,8 +594,9 @@ void benchmark_file_operations() {
         auto custom_delete_duration = std::chrono::duration_cast<std::chrono::microseconds>(custom_end - custom_start);
         
         // Display results with comparison
-        std::cout << "[STANDARD] Copy " << num_files << " files:     " << copy_duration.count() << " microseconds" << std::endl;
-        std::cout << "[CUSTOM]   Copy " << num_files << " files:     " << custom_copy_duration.count() << " microseconds";
+        std::cout << std::fixed << std::setprecision(3);
+        std::cout << "[STANDARD] Copy " << num_files << " files:     " << copy_duration.count() / 1000.0 << " ms" << std::endl;
+        std::cout << "[CUSTOM]   Copy " << num_files << " files:     " << custom_copy_duration.count() / 1000.0 << " ms";
         if (custom_copy_duration.count() > 0) {
             double copy_ratio = static_cast<double>(copy_duration.count()) / custom_copy_duration.count();
             if (copy_ratio > 1.1) {
@@ -607,8 +610,8 @@ void benchmark_file_operations() {
         }
         std::cout << std::endl;
         
-        std::cout << "[STANDARD] Move " << num_files << " files:     " << move_duration.count() << " microseconds" << std::endl;
-        std::cout << "[CUSTOM]   Move " << num_files << " files:     " << custom_move_duration.count() << " microseconds";
+        std::cout << "[STANDARD] Move " << num_files << " files:     " << move_duration.count() / 1000.0 << " ms" << std::endl;
+        std::cout << "[CUSTOM]   Move " << num_files << " files:     " << custom_move_duration.count() / 1000.0 << " ms";
         if (custom_move_duration.count() > 0) {
             double move_ratio = static_cast<double>(move_duration.count()) / custom_move_duration.count();
             if (move_ratio > 1.1) {
@@ -622,8 +625,8 @@ void benchmark_file_operations() {
         }
         std::cout << std::endl;
         
-        std::cout << "[STANDARD] Find .txt files:    " << find_duration.count() << " microseconds (" << found_files.size() << " found)" << std::endl;
-        std::cout << "[CUSTOM]   Find .txt files:    " << custom_find_duration.count() << " microseconds (" << custom_found_files.size() << " found)";
+        std::cout << "[STANDARD] Find .txt files:    " << find_duration.count() / 1000.0 << " ms (" << found_files.size() << " found)" << std::endl;
+        std::cout << "[CUSTOM]   Find .txt files:    " << custom_find_duration.count() / 1000.0 << " ms (" << custom_found_files.size() << " found)";
         if (custom_find_duration.count() > 0) {
             double find_ratio = static_cast<double>(find_duration.count()) / custom_find_duration.count();
             if (find_ratio > 1.1) {
@@ -637,8 +640,8 @@ void benchmark_file_operations() {
         }
         std::cout << std::endl;
         
-        std::cout << "[STANDARD] Delete " << num_files*2 << " files:   " << delete_duration.count() << " microseconds" << std::endl;
-        std::cout << "[CUSTOM]   Delete " << num_files*2 << " files:   " << custom_delete_duration.count() << " microseconds";
+        std::cout << "[STANDARD] Delete " << num_files*2 << " files:   " << delete_duration.count() / 1000.0 << " ms" << std::endl;
+        std::cout << "[CUSTOM]   Delete " << num_files*2 << " files:   " << custom_delete_duration.count() / 1000.0 << " ms";
         if (custom_delete_duration.count() > 0) {
             double delete_ratio = static_cast<double>(delete_duration.count()) / custom_delete_duration.count();
             if (delete_ratio > 1.1) {
@@ -654,10 +657,10 @@ void benchmark_file_operations() {
         
     } catch (const std::exception& e) {
         std::cout << "[CUSTOM]   Error: " << e.what() << std::endl;
-        std::cout << "[STANDARD] Copy " << num_files << " files:     " << copy_duration.count() << " microseconds" << std::endl;
-        std::cout << "[STANDARD] Move " << num_files << " files:     " << move_duration.count() << " microseconds" << std::endl;
-        std::cout << "[STANDARD] Find .txt files:    " << find_duration.count() << " microseconds (" << found_files.size() << " found)" << std::endl;
-        std::cout << "[STANDARD] Delete " << num_files*2 << " files:   " << delete_duration.count() << " microseconds" << std::endl;
+        std::cout << "[STANDARD] Copy " << num_files << " files:     " << copy_duration.count() << " ms" << std::endl;
+        std::cout << "[STANDARD] Move " << num_files << " files:     " << move_duration.count() << " ms" << std::endl;
+        std::cout << "[STANDARD] Find .txt files:    " << find_duration.count() << " ms (" << found_files.size() << " found)" << std::endl;
+        std::cout << "[STANDARD] Delete " << num_files*2 << " files:   " << delete_duration.count() << " ms" << std::endl;
     }
 }
 
@@ -740,9 +743,9 @@ void benchmark_compression() {
     std::cout << "[DATA]     Compressed size:       " << compressed.size() << " bytes" << std::endl;
     std::cout << "[RESULT]   Compression ratio:     " << std::fixed << std::setprecision(2) 
               << (double)compressed.size() / test_data.size() * 100 << "%" << std::endl;
-    std::cout << "[STANDARD] Copy (no compression): " << copy_duration.count() << " microseconds" << std::endl;
-    std::cout << "[CUSTOM]   RLE compression:       " << compress_duration.count() << " microseconds" << std::endl;
-    std::cout << "[CUSTOM]   RLE decompression:     " << decompress_duration.count() << " microseconds" << std::endl;
+    std::cout << "[STANDARD] Copy (no compression): " << copy_duration.count() / 1000.0 << " ms" << std::endl;
+    std::cout << "[CUSTOM]   RLE compression:       " << compress_duration.count() / 1000.0 << " ms" << std::endl;
+    std::cout << "[CUSTOM]   RLE decompression:     " << decompress_duration.count() / 1000.0 << " ms" << std::endl;
     std::cout << "[RESULT]   Data integrity:        " << (decompressed == test_data ? "PASS" : "FAIL") << std::endl;
 }
 
@@ -800,8 +803,9 @@ void benchmark_backup_operations() {
     end = std::chrono::high_resolution_clock::now();
     auto incremental_backup_duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
     
-    std::cout << "[STANDARD] Full backup (5 files):        " << full_backup_duration.count() << " microseconds" << std::endl;
-    std::cout << "[CUSTOM]   Incremental backup (2 files): " << incremental_backup_duration.count() << " microseconds" << std::endl;
+    std::cout << std::fixed << std::setprecision(3);
+    std::cout << "[STANDARD] Full backup (5 files):        " << full_backup_duration.count() / 1000.0 << " ms" << std::endl;
+    std::cout << "[CUSTOM]   Incremental backup (2 files): " << incremental_backup_duration.count() / 1000.0 << " ms" << std::endl;
     
     // Cleanup
     std::filesystem::remove_all("test_backup_source");
@@ -845,14 +849,14 @@ void benchmark_cache_with_statistics() {
         // Print live stats every 200 operations
         if ((i + 1) % 200 == 0) {
             auto current_time = std::chrono::high_resolution_clock::now();
-            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(current_time - start_time);
+            auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(current_time - start_time);
             
             std::cout << "Operations: " << std::setw(4) << (i + 1) 
                       << " | Hit Rate: " << std::setw(5) << std::fixed << std::setprecision(1) << cache.get_hit_rate() << "%" 
                       << " | Hits: " << std::setw(3) << cache.get_hits() 
                       << " | Misses: " << std::setw(3) << cache.get_misses()
                       << " | Size: " << std::setw(2) << cache.size()
-                      << " | Time: " << std::setw(4) << elapsed.count() << "ms" << std::endl;
+                      << " | Time: " << std::setw(7) << std::fixed << std::setprecision(3) << elapsed.count() / 1000.0 << "ms" << std::endl;
         }
     }
     
@@ -860,8 +864,10 @@ void benchmark_cache_with_statistics() {
     auto total_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
     
     std::cout << "\nFinal Statistics:" << std::endl;
-    cache.print_stats();    std::cout << "Total time: " << total_duration.count() << " microseconds" << std::endl;
-    std::cout << "Average time per operation: " << (double)total_duration.count() / operations << " microseconds" << std::endl;
+    cache.print_stats();
+    std::cout << std::fixed << std::setprecision(3);
+    std::cout << "Total time: " << total_duration.count() / 1000.0 << " ms" << std::endl;
+    std::cout << "Average time per operation: " << (double)total_duration.count() / operations / 1000.0 << " ms" << std::endl;
     
     // Compare with standard unordered_map
     std::cout << "\nComparison with std::unordered_map:" << std::endl;
@@ -881,8 +887,8 @@ void benchmark_cache_with_statistics() {
     }
     end_time = std::chrono::high_resolution_clock::now();
     auto std_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
-    std::cout << "[STANDARD] unordered_map:    " << std_duration.count() << " microseconds" << std::endl;
-    std::cout << "[CUSTOM]   LRU cache:        " << total_duration.count() << " microseconds";
+    std::cout << "[STANDARD] unordered_map:    " << std_duration.count() / 1000.0 << " ms" << std::endl;
+    std::cout << "[CUSTOM]   LRU cache:        " << total_duration.count() << " ms";
     if (std_duration.count() > 0) {
         double cache_ratio = static_cast<double>(std_duration.count()) / total_duration.count();
         if (cache_ratio > 1.1) {

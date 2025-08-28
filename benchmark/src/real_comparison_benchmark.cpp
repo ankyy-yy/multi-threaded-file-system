@@ -1,4 +1,5 @@
 #include <iostream>
+#include <iomanip>
 #include <chrono>
 #include <string>
 #include <vector>
@@ -26,10 +27,10 @@ public:
         }
         auto end = std::chrono::high_resolution_clock::now();
         
-        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-        double avg_ms = static_cast<double>(duration.count()) / iterations;
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+        double avg_ms = static_cast<double>(duration.count()) / iterations / 1000.0;
         
-        std::cout << "  Total: " << duration.count() << " ms, Avg: " << avg_ms << " ms/iter" << std::endl;
+        std::cout << "  Total: " << std::fixed << std::setprecision(3) << duration.count() / 1000.0 << " ms, Avg: " << avg_ms << " ms/iter" << std::endl;
         std::cout << std::endl;
     }
 };
@@ -163,7 +164,8 @@ void run_filesystem_benchmarks() {
         try {
             auto your_fs = mtfs::fs::FileSystem::create("test_fs_root");
             
-            // Write (with your custom caching and compression)
+            // Create the file first, then write (with your custom caching and compression)
+            your_fs->createFile("test_file.txt");
             your_fs->writeFile("test_file.txt", test_data);
             
             // Read (with your custom caching)
@@ -342,10 +344,10 @@ int main(int argc, char* argv[]) {
     }
     
     auto end_time = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
     
     std::cout << "=== Comparison Complete ===" << std::endl;
-    std::cout << "Total execution time: " << duration.count() << " ms" << std::endl;
+    std::cout << "Total execution time: " << std::fixed << std::setprecision(3) << duration.count() / 1000.0 << " ms" << std::endl;
     std::cout << std::endl;
     std::cout << "KEY INSIGHTS - Why Your Custom Implementations Matter:" << std::endl;
     std::cout << "• YOUR EnhancedLRUCache: Provides memory-bounded caching with LRU eviction" << std::endl;
